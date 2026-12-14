@@ -1,0 +1,119 @@
+CAPI=2:
+
+name: "vlsi:polito:mage-dae"
+description: "Mage - decoupled access-execute cgra"
+
+filesets:
+
+  files_packages:
+    files:  
+    - hw/mage/packages/agu_pkg.sv
+    - hw/mage/packages/pea_pkg.sv
+    - hw/mage/packages/xbar_pkg.sv  
+    file_type: systemVerilogSource
+
+  files_execute:
+    depend:
+    - pulp-platform.org::common_cells
+    - pulp-platform.org::register_interface
+    - lowrisc:prim:subreg
+    files:  
+    - hw/mage/fsm.sv
+    - hw/mage/configuration/cfg_regs_out_pea.sv
+    - hw/mage/configuration/cfg_regs_pea.sv
+    - hw/mage/configuration/cfg_regs_ls_stream_sel.sv
+    - hw/mage/configuration/mage_reg_pkg.sv
+    - hw/mage/configuration/mage_reg_top.sv
+    - hw/mage/configuration/peripheral_regs.sv
+    - hw/mage/xbars/age_to_banks/xbar_age_to_banks.sv
+    - hw/mage/xbars/banks_pea/dmem_pea_select.sv
+    - hw/mage/xbars/banks_pea/xbar_pea_banks.sv
+    - hw/mage/execute/pe/dae/fu/fu_dae_full_gemm.sv
+    #- hw/mage/execute/pe/dae/fu/fu_dae_part_gemm.sv
+    #- hw/mage/execute/pe/dae/fu/fu_dae_part_gemm_acc.sv
+    #- hw/mage/execute/pe/dae/fu/fu_dae_full_act.sv
+    - hw/mage/execute/pe/dae/pe_dae.sv
+    #- hw/mage/execute/pe/dae/pe_dae_part_gemm_acc.sv
+    - hw/mage/execute/pea.sv
+    - hw/mage_top.sv
+    file_type: systemVerilogSource
+
+  files_access:
+    files:  
+    - hw/mage/access/hwlp.sv
+    - hw/mage/access/hwlp_rf.sv
+    - hw/mage/access/hwlp_rou.sv
+    - hw/mage/access/k_controller.sv
+    - hw/mage/access/age.sv
+    - hw/mage/access/age_unit.sv
+    - hw/mage/access/cfg_dispatcher.sv
+    - hw/mage/access/agu.sv
+    file_type: systemVerilogSource
+
+  files_memory:
+    depend:
+    - pulp-platform.org::tech_cells_generic
+    files:  
+    #- hw/mage/memory/sram_wrapper.sv
+    - hw/mage/memory/data_memory.sv
+    file_type: systemVerilogSource
+
+  files_wrapper:
+    files:  
+    - hw/mage/mage_addr_map_ch.sv
+    - hw/mage/mage_axi_arbiter.sv
+    - hw/mage_wrapper.sv
+    file_type: systemVerilogSource
+
+  files_fpga:
+    files:
+    - rtl/fpga/fpga_sram_wrapper.sv
+    file_type: systemVerilogSource
+
+parameters:
+  FPGA_SYNTHESIS:
+    datatype: bool
+    paramtype: vlogdefine
+    default: false
+
+targets:
+  default: &default
+    filesets:
+    - files_packages
+    - files_access
+    - files_execute
+    - files_memory
+    - files_wrapper
+
+  sim:
+    <<: *default
+
+    description: Simulate the design
+    default_tool: verilator
+
+    toplevel: mage_wrapper
+
+    tools:
+      verilator:
+        mode: cc
+        verilator_options:
+          - '--cc'
+          - '--trace'
+          - '--exe tb_top.cpp'
+          - '-CFLAGS "-std=c++11 -Wall -g -fpermissive"'
+          - '-LDFLAGS "-pthread -lutil -lelf"'
+          - "-Wall"
+
+  pynq-z2:
+    <<: *default
+    default_tool: vivado
+    description: TUL Pynq-Z2 Board
+    filesets_append:
+    - files_fpga
+    parameters:
+    - FPGA_SYNTHESIS=true
+    tools:
+      vivado:
+        part: xc7z020clg400-1
+        board_part: tul.com.tw:pynq-z2:part0:1.0
+    toplevel: [mage_wrapper]

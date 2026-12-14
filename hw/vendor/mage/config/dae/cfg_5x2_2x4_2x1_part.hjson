@@ -1,0 +1,39 @@
+// Copyright 2022 EPFL and Politecnico di Torino.
+// Solderpad Hardware License, Version 2.1, see LICENSE.md for details.
+// SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+//
+// File: mage_cgf.hjson
+// Author: Alessio Naclerio
+// Date: 11/07/2025
+// Description: Configuration file for Mage
+
+{
+
+    dae_cgra : 1,
+
+    format_full : 0,
+    format_part: 1,
+
+    gemm_computation : 1,
+    activation_computation : 0,
+    has_delay_pe : 1,
+
+    common_params: {
+        kernel_len : 1,
+        n_pea_rows: 5,
+        n_pea_cols: 2,
+        n_neigh_pe: 4,
+        pattern_neigh_pe: ["UP", "LEFT", "RIGHT", "DOWN"],
+    },
+
+    dae_params: {
+        n_age_tot : 10,
+        n_age_per_stream : 4,
+        n_streams: 4,
+        n_pe_in_mem : 4,
+        n_age_per_stream_ds : [4, 1, 4, 1],
+        acc_pes : [2,4,6,8],
+        pea_in_mem_placement : [[0, 1, 5, 6], [0, 1, 5, 6], [2, 3, 7, 8], [2, 3, 7, 8], [4, "None", 9, "None"]],
+        num_words : 1024,
+    },
+}

@@ -1,0 +1,75 @@
+package:
+  name: mage_dae
+  authors: ["Lorenzo Romano"]
+
+# Make *.svh available externally
+export_include_dirs:
+  - vendor/pulp_platform_axi/include
+  - vendor/pulp_platform_common_cells/include
+  - vendor/pulp_platform_register_interface/include
+
+sources:
+
+  files:
+
+    # *_pkg.sv
+    - vendor/pulp_platform_common_cells/src/mage_cf_math_pkg.sv
+    - hw/mage/packages/agu_pkg.sv
+    - hw/mage/packages/pea_pkg.sv
+    - hw/mage/packages/xbar_pkg.sv
+    - hw/mage/packages/reg_pkg.sv
+    - hw/mage/packages/fifo_pkg.sv
+    - hw/mage/configuration/mage_reg_pkg.sv
+    - vendor/pulp_platform_axi/src/mage_axi_pkg.sv
+
+    # Vendorized primitives
+    - vendor/lowrisc_opentitan/src/mage_prim_subreg.sv
+    - vendor/lowrisc_opentitan/src/mage_prim_subreg_arb.sv
+    - vendor/lowrisc_opentitan/src/mage_prim_subreg_ext.sv
+    - vendor/lowrisc_opentitan/src/mage_prim_subreg_shadow.sv
+    - vendor/pulp_platform_common_cells/src/mage_fifo_v3.sv
+    - vendor/pulp_platform_common_cells/src/mage_stream_fifo.sv
+    - vendor/pulp_platform_common_cells/src/mage_stream_mux.sv
+    - vendor/pulp_platform_common_cells/src/mage_stream_fork.sv
+    - vendor/pulp_platform_common_cells/src/mage_stream_join_dynamic.sv
+    - vendor/pulp_platform_common_cells/src/mage_stream_join.sv
+    - vendor/pulp_platform_common_cells/src/mage_stream_fork_dynamic.sv
+    - vendor/pulp_platform_axi/src/mage_axi_to_detailed_mem.sv
+
+    # Access Unit modules
+    - hw/mage/access/hwlp_rf.sv
+    - hw/mage/access/hwlp_rou.sv
+    - hw/mage/access/hwlp.sv
+    - hw/mage/access/k_controller.sv
+    - hw/mage/access/cfg_dispatcher.sv
+    - hw/mage/access/agu.sv
+    - hw/mage/access/age_unit.sv
+    - hw/mage/access/age.sv
+
+    # Configuration, crossbars and FSM
+    - hw/mage/fsm.sv
+    - hw/mage/configuration/cfg_regs_out_pea.sv
+    - hw/mage/configuration/cfg_regs_pea.sv
+    - hw/mage/configuration/cfg_regs_ls_stream_sel.sv
+    - hw/mage/configuration/peripheral_regs.sv
+    - hw/mage/configuration/mage_reg_top.sv
+    - hw/mage/xbars/age_to_banks/xbar_age_to_banks.sv
+    - hw/mage/xbars/banks_pea/dmem_pea_select.sv
+    - hw/mage/xbars/banks_pea/xbar_pea_banks.sv
+
+    # Execute unit
+    - hw/mage/execute/pe/dae/fu/fu_dae_full_gemm.sv
+    - hw/mage/execute/pe/dae/pe_dae.sv
+    - hw/mage/execute/pea.sv
+
+    # Memory and SRAM
+    - vendor/pulp_platform_tech_cells_generic/src/rtl/mage_tc_sram.sv
+    - hw/mage/memory/sram_wrapper.sv
+    - hw/mage/memory/data_memory.sv
+
+    # Native AXI4 multi-channel decoder, arbiter, and wrappers
+    - hw/mage/mage_addr_map_ch.sv
+    - hw/mage/mage_axi_arbiter.sv
+    - hw/mage_top.sv
+    - hw/mage_wrapper.sv
+    - hw/mage_axi_wrapper.sv
