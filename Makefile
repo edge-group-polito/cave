@@ -8,6 +8,7 @@
 # Global configuration
 ROOT_DIR		:= $(realpath .)
 X_ALP_DIR 		:= $(ROOT_DIR)/hw/vendor/x-alp
+MAGE_DIR 		:= $(ROOT_DIR)/hw/vendor/mage
 BUILD_DIR 		:= build
 SW_BUILD_DIR	:= sw/build
 FPGA_BOARDS		:= aup-zu3 zcu104
@@ -31,6 +32,9 @@ TARGET ?= asic
 X_ALP_CFG  		?= $(ROOT_DIR)/config/mcu-gen-config.py
 PADS_CFG_ASIC	?= $(ROOT_DIR)/config/cave_pad_cfg.py
 PADS_CFG_FPGA	?= $(ROOT_DIR)/config/cave_pad_cfg.py  # Currently the same as ASIC, but can be different if needed in the future
+
+# Mage CGRA configuration (sizes of its PE array and scratchpad)
+MAGE_CFG		?= $(MAGE_DIR)/config/dae/cfg_ntt_1u_3stream.hjson
 
 # Application spacific makefile
 APP_MAKE 	:= $(wildcard sw/applications/$(PROJECT)/*akefile)
@@ -93,9 +97,9 @@ endif
 
 ## @section RTL & SW generation
 
-## Generate X-ALP MCU files
+## Generate X-ALP MCU files (and Mage's)
 .PHONY: mcu-gen
-mcu-gen: | $(BUILD_DIR)/
+mcu-gen: mage-gen | $(BUILD_DIR)/
 	@echo "### Building X-ALP MCU for '$(TARGET)'..."
 	$(MAKE) -C $(X_ALP_DIR) mcu-gen \
 		X_ALP_CFG=$(realpath $(X_ALP_CFG)) \
@@ -103,6 +107,11 @@ mcu-gen: | $(BUILD_DIR)/
 		EXTERNAL_MCU_GEN_TEMPLATES="$(EXTERNAL_MCU_GEN_TEMPLATES)"
 	$(MAKE) verible
 	@echo "✅ DONE! X-ALP MCU and CAVE generated successfully"
+
+## Generate Mage's RTL and SW headers (sw/mage_regs.h, ...) for MAGE_CFG
+.PHONY: mage-gen
+mage-gen:
+	$(MAKE) -C $(MAGE_DIR) mage-gen MAGE_CFG_HJSON=$(realpath $(MAGE_CFG))
 
 ## @section Verilator
 

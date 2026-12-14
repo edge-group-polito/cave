@@ -8,8 +8,8 @@ CAVE is a **vendorization wrapper around X-ALP**: the SoC RTL comes from the ven
 
 `make mcu-gen` (X-ALP's Mako generator, run from `hw/vendor/x-alp`) regenerates these from `.tpl` templates; edit the `.tpl` instead:
 
-- `hw/cave/cave.sv` (from `.tpl`, thin top around `x_alp`; its external AXI/reg interfaces are tied off until CAVE IPs plug in)
-- `tb/tb_util.svh` (from `.tpl`: X-ALP's `tb_util.svh` with its hierarchical paths moved under `u_cave`)
+- `hw/cave/cave.sv` (from `.tpl`): like GR-HEEP's top, it instantiates X-ALP's `core_v_mcu` (not `x_alp`) with the pad ring, `rstgen` and `pad_control` copied from X-ALP's `hw/x_alp.sv.tpl`, and attaches Mage to it; IPs use the pad clock `clk_in_x` and the synchronized reset `rst_ngen`. Keep it in step with `x_alp.sv.tpl` when X-ALP changes.
+- `tb/tb_util.svh` (from `.tpl`: X-ALP's `tb_util.svh` with `u_x_alp.` replaced by `u_cave.`)
 - X-ALP's own outputs that X-ALP tracks (`hw/x_alp.sv`, `core_v_mcu.sv`, `*_reg_pkg.sv`, ...): excluded in `hw/vendor/x-alp.vendor.hjson` and gitignored; keep the two lists in sync
 
 Generated files are gitignored — they are not committed. `mcu-gen` also runs `make verible` (format + lint) on `hw/cave/*.sv`; CI's lint job runs `mcu-gen` and fails if any tracked file differs, so keep static RTL verible-clean.
@@ -56,6 +56,14 @@ Gate order (via job needs): `lint` + `check-vendor` + `black-formatter` → `sim
 - **check-vendor**: re-runs `util/vendor.py` on every `hw/vendor/*.vendor.hjson` and fails on diffs.
 - **black-formatter**: `black --check` on `config`, `test` and `util/rename.py`, pinned `~= 24.8.0`.
 - **simulate-apps**: `export ARCH=rv64gc_zifencei && make mcu-gen && python3 test/cave_test_apps.py`. The toolchain container's `env.sh` exports `ARCH=rv32imc_zicsr` (for X-HEEP), which would override X-ALP's RV64 default: set `ARCH` the same way when running `make test` in that container.
+
+## Mage CGRA
+
+- Vendored from `RomanoLorenzo/Mage-and-Rogue`, branch `mage_axi` (`hw/vendor/mage.vendor.hjson`; the lock file pins the commit, update with `make vendor-update MODULE_NAME=mage`).
+- `make mage-gen` (run by `mcu-gen`) runs Mage's own generator for `MAGE_CFG` (default `config/dae/cfg_ntt_1u_3stream.hjson`): RTL and `sw/mage_*.h` inside `hw/vendor/mage`, gitignored by Mage's `.gitignore`.
+- `mage_axi_wrapper` is the only external AXI slave: Mage decodes fixed addresses, scratchpad at `0xF0000000` and registers at `0xF0100000` (`MAGE_START_ADDRESS`/`MAGE_PERIPH_START_ADDRESS` in `sw/mage_cva6.h`), so `ext_slaves` must stay at `0xF0000000`. Its done interrupt is `EXT_INTR_0`; the external register interface stays unused.
+- `cave.core` lists only Mage's `hw/` files (`files_mage`): its `vendor/` copies (common_cells, AXI, OpenTitan primitives, tc_sram) and its `sram_wrapper` duplicate X-ALP's modules and break the build. `hw/fpga_ext/fpga_sram_wrapper.sv` fills Mage's FPGA bank.
+- Test: `sw/applications/cave_mage` (scratchpad and register read-back).
 
 ## Vendored X-ALP
 
