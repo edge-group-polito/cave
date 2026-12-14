@@ -2,10 +2,10 @@
 // Solderpad Hardware License, Version 2.1, see LICENSE.md for details.
 // SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 //
-// File: gr_alp.sv
-// Description: GR-ALP top-level module on X-ALP. The DRAM port of the
+// File: cave.sv
+// Description: CAVE top-level module on X-ALP. The DRAM port of the
 //              last-level cache is exposed to the board wrapper; the external
-//              AXI and register interfaces are where GR-ALP IPs plug in.
+//              AXI and register interfaces are where CAVE IPs plug in.
 
 <%!
     from pads.pin import Input, Output, Inout
@@ -22,7 +22,7 @@
         suffix = "io" if has_inout or (has_in and has_out) else ("i" if has_in else "o")
         pad_ports.append(pad.pins[0].rtl_name() + suffix)
 %>
-module gr_alp (
+module cave (
     // DRAM interface (last-level cache master port)
     output core_v_mcu_pkg::axi_llc_req_t ext_llc_req_o,
     input  core_v_mcu_pkg::axi_llc_rsp_t ext_llc_rsp_i,
@@ -47,7 +47,7 @@ module gr_alp (
     assign ext_pwr_ack[i].pwrgate_ack_n = ext_pwr_ctrl[i].pwrgate_en_n;
   end
 
-  // No GR-ALP IPs yet: external slaves never answer, external masters and
+  // No CAVE IPs yet: external slaves never answer, external masters and
   // interrupts stay idle
   x_alp u_x_alp (
       .ext_slv_req_o (),

@@ -75,7 +75,7 @@ jobs:
         run: |
           export ARCH=rv64gc_zifencei && \
           make mcu-gen && \
-          python3 test/gr_alp_test_apps.py
+          python3 test/cave_test_apps.py
 
   lint:
     name: Lint Generated Files

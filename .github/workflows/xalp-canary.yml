@@ -23,7 +23,7 @@ env:
 
 jobs:
   check:
-    if: github.repository == 'x-heep/GR-ALP' # Only run in upstream repository
+    if: github.repository == 'x-heep/CAVE' # Only run in upstream repository
     runs-on: ubuntu-latest
     outputs:
       sha: ${{ steps.sha.outputs.sha }}
@@ -115,9 +115,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          gh label create xalp-canary --color B60205 --description 'GR-ALP broken by a new X-ALP commit' --force
+          gh label create xalp-canary --color B60205 --description 'CAVE broken by a new X-ALP commit' --force
           gh issue create --label xalp-canary --assignee "$ASSIGNEE" \
-            --title "GR-ALP broken by X-ALP ${SHA:0:7}" \
+            --title "CAVE broken by X-ALP ${SHA:0:7}" \
             --body "Re-vendoring, the CI or the merge to main fails with x-heep/x-alp@$SHA: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
           The attempted update is on the \`$BRANCH\` branch (if re-vendoring succeeded). main stays on X-ALP \`$(sed -n 's/.*rev: *//p' hw/vendor/x-alp.lock.hjson)\`."

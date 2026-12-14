@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 #
 # Author: Michele Caon, Luigi Giuffrida, Daniel Vázquez, David Mallasén
-# Description: Top-level makefile for GR-ALP
+# Description: Top-level makefile for CAVE
 
 # Global configuration
 ROOT_DIR		:= $(realpath .)
@@ -29,8 +29,8 @@ TARGET ?= asic
 
 # X-ALP mcu-gen configuration
 X_ALP_CFG  		?= $(ROOT_DIR)/config/mcu-gen-config.py
-PADS_CFG_ASIC	?= $(ROOT_DIR)/config/gr-alp_pad_cfg.py
-PADS_CFG_FPGA	?= $(ROOT_DIR)/config/gr-alp_pad_cfg.py  # Currently the same as ASIC, but can be different if needed in the future
+PADS_CFG_ASIC	?= $(ROOT_DIR)/config/cave_pad_cfg.py
+PADS_CFG_FPGA	?= $(ROOT_DIR)/config/cave_pad_cfg.py  # Currently the same as ASIC, but can be different if needed in the future
 
 # Application spacific makefile
 APP_MAKE 	:= $(wildcard sw/applications/$(PROJECT)/*akefile)
@@ -45,18 +45,18 @@ else
 endif
 
 # Verilog format and linting variables
-RTL_FILES := $(wildcard hw/gr-alp/*.sv)
-# GR-ALP templated files
+RTL_FILES := $(wildcard hw/cave/*.sv)
+# CAVE templated files
 # Collects all .tpl files in the project excluding certain directories
-GR_ALP_GEN_TPLS := $(shell find . \( -path './hw/vendor' -o -path './sw/device' -o -path './sw/linker' -o -path './build' \) -prune -o -name '*.tpl' -print)
-EXTERNAL_MCU_GEN_TEMPLATES = $(addprefix $(X_ALP_REL_PATH)/,$(GR_ALP_GEN_TPLS))
+CAVE_GEN_TPLS := $(shell find . \( -path './hw/vendor' -o -path './sw/device' -o -path './sw/linker' -o -path './build' \) -prune -o -name '*.tpl' -print)
+EXTERNAL_MCU_GEN_TEMPLATES = $(addprefix $(X_ALP_REL_PATH)/,$(CAVE_GEN_TPLS))
 
 # Testing flags
 # Optional TEST_FLAGS options are '--compile-only'
 TEST_FLAGS=
 
 # Software
-PROJECT := gr_alp_hello_world
+PROJECT := cave_hello_world
 LINKER	?= spm
 
 # Simulation
@@ -102,7 +102,7 @@ mcu-gen: | $(BUILD_DIR)/
 		PADS_CFG=$(realpath $(PADS_CFG)) \
 		EXTERNAL_MCU_GEN_TEMPLATES="$(EXTERNAL_MCU_GEN_TEMPLATES)"
 	$(MAKE) verible
-	@echo "✅ DONE! X-ALP MCU and GR-ALP generated successfully"
+	@echo "✅ DONE! X-ALP MCU and CAVE generated successfully"
 
 ## @section Verilator
 
@@ -114,7 +114,7 @@ VERILATOR_RUN_ARGS = --BINARY=$(ROOT_DIR)/$(SW_BUILD_DIR)/main.$(LINKER).elf --B
 .PHONY: verilator-build
 verilator-build:
 	$(FUSESOC) --cores-root . run --no-export --target=sim --tool=verilator $(FUSESOC_FLAGS) \
-		--build x-heep:systems:gr-alp $(FUSESOC_PARAM) 2>&1 | tee buildsim.log
+		--build x-heep:systems:cave $(FUSESOC_PARAM) 2>&1 | tee buildsim.log
 
 ## First builds the app and then uses Verilator to simulate the HW model and run the FW
 .PHONY: verilator-run-app
@@ -127,7 +127,7 @@ verilator-run-app:
 .PHONY: verilator-run
 verilator-run:
 	$(FUSESOC) --cores-root . run --no-export --target=sim --tool=verilator $(FUSESOC_FLAGS) \
-		--run x-heep:systems:gr-alp $(FUSESOC_PARAM) \
+		--run x-heep:systems:cave $(FUSESOC_PARAM) \
 		$(VERILATOR_RUN_ARGS)
 
 ## @section Vivado
@@ -137,22 +137,22 @@ verilator-run:
 ## @param FUSESOC_FLAGS=--flag=<flagname>
 vivado-fpga:
 	$(FUSESOC) --cores-root . run --no-export --target=$(FPGA_BOARD) $(FUSESOC_FLAGS) \
-		--build x-heep:systems:gr-alp $(FUSESOC_PARAM) 2>&1 | tee buildvivado.log
+		--build x-heep:systems:cave $(FUSESOC_PARAM) 2>&1 | tee buildvivado.log
 
 ## Loads the generated bitstream into the FPGA
 ## @param FPGA_BOARD=aup-zu3,zcu104
 vivado-fpga-pgm:
 	$(FUSESOC) --cores-root . run --no-export --target=$(FPGA_BOARD) $(FUSESOC_FLAGS) \
-		--run x-heep:systems:gr-alp $(FUSESOC_PARAM) 2>&1 | tee programfpga.log
+		--run x-heep:systems:cave $(FUSESOC_PARAM) 2>&1 | tee programfpga.log
 
 ## @section Testing
 
-## Run GR-ALP tests
+## Run CAVE tests
 .PHONY: test
 test: mcu-gen
 	$(RM) test/*.log
-	$(PYTHON) test/gr_alp_test_apps.py $(TEST_FLAGS) 2>&1 | tee test/gr_alp_test_apps.log
-	@echo "You can also find the output in test/gr_alp_test_apps.log"
+	$(PYTHON) test/cave_test_apps.py $(TEST_FLAGS) 2>&1 | tee test/cave_test_apps.log
+	@echo "You can also find the output in test/cave_test_apps.log"
 
 ## @section Utilities
 
@@ -186,7 +186,7 @@ export PROJECT
 # X-ALP builds its (RV64) boot ROM with RISCV_XALP; the CORE-V toolchain covers RV64 too
 export RISCV_XALP ?= $(RISCV_XHEEP)
 
-# Relative path from X-ALP to this directory, and from X-ALP's sw/ to GR-ALP's sw/
+# Relative path from X-ALP to this directory, and from X-ALP's sw/ to CAVE's sw/
 # (the SW build looks for PROJECT there first)
 X_ALP_REL_PATH	= $(shell python3 -c "import os; print(os.path.relpath('.', '$(X_ALP_DIR)'))")
 export SOURCE	= ../$(X_ALP_REL_PATH)/sw/

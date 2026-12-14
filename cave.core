@@ -4,8 +4,8 @@ CAPI=2:
 # Solderpad Hardware License, Version 2.1, see LICENSE.md for details.
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 
-name: x-heep:systems:gr-alp
-description: GR-ALP extended SoC (from X-ALP).
+name: x-heep:systems:cave
+description: CAVE extended SoC (from X-ALP).
 
 filesets:
   files_rtl_generic:
@@ -13,10 +13,10 @@ filesets:
     - x-heep:x-alp:core-v-mcu:0.0.1
     files:
     - hw/vendor/x-alp/hw/x_alp.sv
-    - hw/gr-alp/gr_alp.sv
+    - hw/cave/cave.sv
     file_type: systemVerilogSource
 
-  # Simulation (mirrors X-ALP's tb/tb.core, with GR-ALP's testharness)
+  # Simulation (mirrors X-ALP's tb/tb.core, with CAVE's testharness)
   tb-harness:
     files:
     - tb/testharness.sv
@@ -49,7 +49,7 @@ filesets:
   # FPGA (mirrors the FPGA filesets of X-ALP's xalp.core)
   rtl-fpga:
     files:
-    - hw/fpga_ext/xilinx_gr_alp_wrapper.sv
+    - hw/fpga_ext/xilinx_cave_wrapper.sv
     - hw/vendor/x-alp/hw/target/fpga/xheep_fpga_support/rtl/prim_xilinx_clk.sv
     - hw/vendor/x-alp/hw/target/fpga/pm_cells_xilinx.sv
     - hw/vendor/x-alp/hw/target/fpga/xheep_fpga_support/rtl/pad_cell_input_xilinx.sv
@@ -153,7 +153,7 @@ targets:
   default: &default_target
     filesets:
     - files_rtl_generic
-    toplevel: [gr_alp]
+    toplevel: [cave]
   sim:
     <<: *default_target
     description: RTL simulation
@@ -216,7 +216,7 @@ targets:
         part: xczu3eg-sfvc784-2-e
         board_part: realdigital.org:aup-zu3-8gb:part0:1.0
         board_repo_paths: [../../../hw/vendor/x-alp/hw/target/fpga/xheep_fpga_support/board_files/aup-zu3-8gb/1.0]
-    toplevel: [xilinx_gr_alp_wrapper]
+    toplevel: [xilinx_cave_wrapper]
   zcu104:
     <<: *default_target
     default_tool: vivado
@@ -234,4 +234,4 @@ targets:
         part: xczu7ev-ffvc1156-2-e
         board_part: xilinx.com:zcu104:part0:1.0
         board_repo_paths: [../../../hw/vendor/x-alp/hw/target/fpga/xheep_fpga_support/board_files/esl_epfl_zcu104_board_files]
-    toplevel: [xilinx_gr_alp_wrapper]
+    toplevel: [xilinx_cave_wrapper]

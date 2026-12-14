@@ -2,11 +2,11 @@
 // Solderpad Hardware License, Version 2.1, see LICENSE.md for details.
 // SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 //
-// GR-ALP FPGA wrapper, adapted from X-ALP's xilinx_core_v_mcu_wrapper:
-// instantiates gr_alp and, on ZCU104, the DDR4 controller behind the LLC port.
+// CAVE FPGA wrapper, adapted from X-ALP's xilinx_core_v_mcu_wrapper:
+// instantiates cave and, on ZCU104, the DDR4 controller behind the LLC port.
 // Author: Christian Conti, Luigi Giuffrida <{christian.conti, luigi.giuffrida}@polito.it>
 
-module xilinx_gr_alp_wrapper #(
+module xilinx_cave_wrapper #(
     parameter CLK_LED_COUNT_LENGTH = 27
 ) (
 `ifdef FPGA_AUP_ZU3
@@ -95,7 +95,7 @@ module xilinx_gr_alp_wrapper #(
     assign clk_gen = clk_i;
 `endif
 
-    gr_alp gr_alp_i (
+    cave cave_i (
         .clk_i        (clk_gen),
         .rst_ni       (rst_n),
         .jtag_tck_i   (jtag_tck_i),

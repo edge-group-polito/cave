@@ -9,8 +9,8 @@
 // specific language governing permissions and limitations under the License.
 //
 // File: testharness.sv
-// GR-ALP on X-ALP: derived from X-ALP's tb/src/testharness.sv, with gr_alp as
-// DUT and no test memory on the external AXI slave port (internal to gr_alp).
+// CAVE on X-ALP: derived from X-ALP's tb/src/testharness.sv, with cave as
+// DUT and no test memory on the external AXI slave port (internal to cave).
 // Author: Flavia Guella
 // Date: 03/12/2025
 // Inspired by x-heep testharness.sv
@@ -96,7 +96,7 @@ module testharness #(
     //----
     // DUT
     //----
-    gr_alp u_gr_alp (
+    cave u_cave (
         .clk_i        (clk),
         .rst_ni       (rst_n),
         .uart_tx_o    (uart_tx),

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Author(s): David Mallasen, Luigi Giuffrida
-# Description: GR-ALP test using its applications and X-ALP's ones
+# Description: CAVE test using its applications and X-ALP's ones
 
 """
 FUTURE WORK:
@@ -58,7 +58,7 @@ WHITELIST = []
 
 # Blacklist of apps to skip
 # example_ext_slv needs the testbench memory on X-ALP's external AXI slave port,
-# which gr_alp keeps for GR-ALP's own IPs.
+# which cave keeps for CAVE's own IPs.
 # shortcut: dram_vector (4 MiB, 3 passes) exceeds SIM_TIMEOUT_S; drop it once X-ALP ships a smaller sim version
 BLACKLIST_XALP = ["example_ext_slv", "dram_vector"]
 BLACKLIST = []
@@ -92,8 +92,8 @@ def main():
     xalp_app_list = get_apps(
         "hw/vendor/x-alp/sw/applications", WHITELIST_XALP, BLACKLIST_XALP
     )
-    gr_alp_app_list = get_apps("sw/applications", WHITELIST, BLACKLIST)
-    app_list = xalp_app_list + gr_alp_app_list
+    cave_app_list = get_apps("sw/applications", WHITELIST, BLACKLIST)
+    app_list = xalp_app_list + cave_app_list
     # get_apps only hides blacklisted apps from its listing: skip them here
     blacklist = BLACKLIST_XALP + BLACKLIST
 
